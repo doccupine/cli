@@ -146,8 +146,8 @@ export const footerStyles: DesignStyles = {
 }
 
 .dcp-footer__inner a svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .dcp-footer__inner a svg [fill] {
@@ -176,6 +176,21 @@ export const footerStyles: DesignStyles = {
 @media screen and (min-width: 992px) {
   .dcp-footer-space {
     display: none;
+  }
+}
+
+/* On the rail, the last row of the page lines up with the sidebar's control
+   row: in both designs those controls are centered 32px above the viewport's
+   bottom edge. The 20px footer row gets a 22px bottom padding to share that
+   middle once the page is scrolled to the end; with branding hidden the
+   links row ends the page instead, and its 28px links get 18px. */
+@media screen and (min-width: 992px) {
+  .dcp-footer__inner {
+    padding-bottom: 22px;
+  }
+
+  .dcp-links:has(a):has(+ .dcp-footer-space) {
+    padding-bottom: 18px;
   }
 }`,
 };
