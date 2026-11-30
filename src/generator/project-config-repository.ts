@@ -13,6 +13,7 @@ import type {
   FontConfig,
   LanguageConfig,
   SectionConfig,
+  SectionLink,
   VersionConfig,
 } from "../lib/types.js";
 import { writeFileAtomic } from "../lib/utils.js";
@@ -21,7 +22,10 @@ import {
   validateVersionsConfig,
 } from "../lib/variants.js";
 import { SecureSourceFs } from "./secure-source-fs.js";
-import { validateSectionsConfig } from "./section-resolver.js";
+import {
+  parseSectionsFile,
+  type ParsedSectionsFile,
+} from "./section-resolver.js";
 
 const ARRAY_CONFIG_DEFAULTS = new Set([
   "languages.json",
@@ -276,7 +280,7 @@ export class ProjectConfigRepository {
     await this.writeAnalyticsConfig(null);
   }
 
-  async loadSectionsConfig(): Promise<SectionConfig[] | null> {
+  private async loadSectionsFile(): Promise<ParsedSectionsFile> {
     try {
       const content = await this.readOptionalRootSourceFile(
         "sections.json",
@@ -284,13 +288,27 @@ export class ProjectConfigRepository {
       );
       if (content !== null) {
         const parsed = JSON.parse(content) as unknown;
-        return validateSectionsConfig(parsed);
+        return parseSectionsFile(parsed);
       }
     } catch (error) {
       console.warn(chalk.yellow("⚠️ Error reading sections.json"), error);
     }
 
-    return null;
+    return { sections: null, links: [] };
+  }
+
+  async loadSectionsConfig(): Promise<SectionConfig[] | null> {
+    return (await this.loadSectionsFile()).sections;
+  }
+
+  /** The external tabs of sections.json (entries with a `url`), and whether
+   *  the file declares sections of its own for them to sit between. */
+  async loadSectionLinks(): Promise<{
+    links: SectionLink[];
+    fileHasSections: boolean;
+  }> {
+    const { sections, links } = await this.loadSectionsFile();
+    return { links, fileHasSections: sections !== null };
   }
 
   // Unlike sections.json, an invalid languages.json or versions.json is an

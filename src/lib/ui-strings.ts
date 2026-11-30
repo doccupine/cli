@@ -58,6 +58,7 @@ export const DEFAULT_UI_STRINGS = {
   toggleView: "Toggle View",
   poweredBy: "Powered by",
   githubLink: "Doccupine on GitHub",
+  opensInNewTab: "(opens in a new tab)",
   aiAssistant: "AI Assistant",
   resetChat: "Reset chat history",
   chatGreeting: "Hey there, how can I assist you?",
