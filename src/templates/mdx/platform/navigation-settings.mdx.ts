@@ -52,6 +52,12 @@ You can also define sections purely through page frontmatter without using the N
   Frontmatter section names turn into slugs the same way, so two names that differ only in spelling or capitalization - "API Reference" and "api-reference" - collide on one URL and stop the build. Use one spelling across your pages, or define the sections explicitly here.
 </Callout>
 
+### External links
+
+A tab in the section bar can also link to another site, such as a changelog, a blog, or a status page. Below the sections, click **Add external link**, then enter a label and a full address starting with \`https://\` or \`http://\`. Use the edit and remove buttons on a link's row to change or delete it.
+
+A new link goes after the last section. On your site it shows an arrow next to its label and opens in a new tab. Links have no pages or sidebar of their own, and their labels must be unique across your sections and links. They are saved to \`sections.json\` as entries with a \`url\` instead of a \`slug\`. See [External links](/sections#external-links) in the Sections documentation.
+
 ## Managing categories
 
 - Click **Add Category** within a section to create a new group
