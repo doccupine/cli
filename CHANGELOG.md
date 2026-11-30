@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Add external tabs to the section bar: a `sections.json` entry with a `url` instead of a `slug` (`{ "label": "Changelog", "url": "https://example.com/changelog" }`) links to another site. It shows an arrow after its label, opens in a new tab, keeps its place in the list, and appears in every language and version. Only absolute `http(s)` URLs are accepted, and an entry can't have both a `url` and a `slug` or `directory`. When `sections.json` holds only links and the sections come from frontmatter, the links follow the last section. Screen readers hear the new `opensInNewTab` interface string. Documented in a new "External links" section on the starter Sections page
+- Line up the "Powered by Doccupine" footer (or, with branding hidden, the links row) with the sidebar's bottom controls on wide screens, in both designs, and draw the footer's GitHub mark at 20px instead of 16px
+- Update dependencies: the CLI moves to lucide-react ^1.84.0 and `@types/node` ^26.6.11; generated apps move to lucide-react ^1.84.0, posthog-js ^1.456.0, and posthog-node ^6.2.1
+
 ## 0.1.5
 
 - Add a `cols` prop to `<ColorSwatchGroup>`: `cols={4}` sets how many swatches sit side by side on wide screens, from 1 to 6 (higher values are capped at 6). Smaller screens show at most two columns, or three from 768px, so the swatches never get too narrow, and `cols={1}` stays one column everywhere. Without it the grid is unchanged. Documented in a new "Columns" section on the starter Color Swatches page

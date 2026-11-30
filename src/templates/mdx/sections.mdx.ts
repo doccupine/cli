@@ -151,6 +151,26 @@ docs/
     python.mdx
 \`\`\`
 
+### External links
+
+A tab in the section bar can also point to another site, such as a changelog, a blog, or a status page. Give the entry a \`url\` instead of a \`slug\`:
+
+\`\`\`json
+[
+  { "label": "Docs", "slug": "" },
+  { "label": "Platform", "slug": "platform" },
+  { "label": "Changelog", "url": "https://example.com/changelog" }
+]
+\`\`\`
+
+External tabs show an arrow next to their label and open in a new tab. They keep their place in the list, appear in every language and version, and never become the active tab. They have no pages, so they don't affect routing, the sidebar, or search.
+
+- **url**: An absolute \`https://\` or \`http://\` address. An entry with a \`url\` can't also have a \`slug\` or \`directory\`.
+
+<Callout type="info">
+  External tabs live in the section bar, so they only show on a site that has sections. A \`sections.json\` with only external tabs still lets Doccupine discover sections from \`section\` frontmatter.
+</Callout>
+
 ## Section navigation
 
 Each section builds its own sidebar from the pages that belong to it. By default, pages are grouped by \`category\` and sorted by \`categoryOrder\` and \`order\` from frontmatter.

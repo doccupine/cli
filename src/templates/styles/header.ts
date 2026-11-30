@@ -142,6 +142,18 @@ export const headerStyles: DesignStyles = {
 
 .dcp-section-bar__link:focus-visible {
   outline: none;
+}
+
+/* A tab that leaves the site (sections.json "url"): its label, then an
+   arrow pointing up and out, in the tab's own color. */
+.dcp-section-bar__link[data-external] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dcp-section-bar__link[data-external] svg {
+  flex-shrink: 0;
 }`,
   classic: `.dcp-header::before,
 .dcp-header::after {

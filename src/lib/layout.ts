@@ -4,7 +4,12 @@ import {
   DEFAULT_SITE_NAME,
 } from "./constants.js";
 import { DEFAULT_TEMPLATE, type SiteTemplate } from "./templates.js";
-import type { FontConfig, LanguageConfig, SectionConfig } from "./types.js";
+import type {
+  FontConfig,
+  LanguageConfig,
+  SectionConfig,
+  SectionLink,
+} from "./types.js";
 import {
   defaultLanguage,
   listVariantPrefixes,
@@ -296,8 +301,10 @@ export const siteLayoutTemplate = (
   sectionsConfig: SectionConfig[] | null = null,
   variants: VariantSet | null = null,
   template: SiteTemplate = DEFAULT_TEMPLATE,
+  sectionLinks: SectionLink[] = [],
 ): string => {
   const hasSections = sectionsConfig !== null && sectionsConfig.length > 0;
+  const links = sectionLinksDeclaration(hasSections, sectionLinks);
   const docsWrapperOpen = docsWrapperTag(template);
   const chtOpen = `<ChtProvider isChatActive={process.env.LLM_PROVIDER ? true : false}>`;
 
@@ -308,6 +315,7 @@ export const siteLayoutTemplate = (
       variants,
       chtOpen,
       docsWrapperOpen,
+      links,
     );
   }
 
@@ -359,7 +367,7 @@ import { SectionNavProvider } from "@/components/SectionNavProvider";
     : ""
 }const Chat = dynamic(() => import("@/components/Chat").then((mod) => mod.Chat));
 
-const doccupinePages = ${formatObjectArray(pages)};${hasSections ? `\nconst doccupineSections = ${formatObjectArray(sectionsConfig!)};` : ""}
+const doccupinePages = ${formatObjectArray(pages)};${hasSections ? `\nconst doccupineSections = ${formatObjectArray(sectionsConfig!)};` : ""}${links.declaration}
 
 export default function SiteLayout({
   children,
@@ -379,7 +387,7 @@ ${
         <LlmsDirective />
         <Banner />
         <Header>
-          <SectionBar sections={doccupineSections} />
+          ${links.prop ? `<SectionBar\n            sections={doccupineSections}\n           ${links.prop}\n          />` : "<SectionBar sections={doccupineSections} />"}
         </Header>
         {process.env.LLM_PROVIDER && <Chat />}
         ${docsWrapperOpen}
@@ -453,6 +461,28 @@ function docsWrapperTag(template: SiteTemplate): string {
     : "<DocsWrapper>";
 }
 
+interface SectionLinksDeclaration {
+  /** The `doccupineSectionLinks` constant, or "" when there is none. */
+  declaration: string;
+  /** The SectionBar prop that passes it, with its leading space, or "". */
+  prop: string;
+}
+
+/** The external tabs of sections.json, declared next to the sections. They
+ *  live in the section bar, so a site without sections drops them. */
+function sectionLinksDeclaration(
+  hasSections: boolean,
+  sectionLinks: SectionLink[],
+): SectionLinksDeclaration {
+  if (!hasSections || sectionLinks.length === 0) {
+    return { declaration: "", prop: "" };
+  }
+  return {
+    declaration: `\nconst doccupineSectionLinks = ${formatObjectArray(sectionLinks)};`,
+    prop: " links={doccupineSectionLinks}",
+  };
+}
+
 /**
  * The docs chrome layout of a site with languages or versions. Always routes
  * the sidebar through SectionNavProvider, which scopes sections and pages to
@@ -466,6 +496,7 @@ function variantSiteLayout(
   variants: VariantSet,
   chtOpen: string,
   docsWrapperOpen: string,
+  links: SectionLinksDeclaration,
 ): string {
   const hasSections = sectionsConfig !== null && sectionsConfig.length > 0;
   const { languages, versions } = variants;
@@ -486,7 +517,7 @@ function variantSiteLayout(
     ? `
           <SectionBar
             sections={doccupineSections}
-            variantSections={doccupineVariantSections}
+            variantSections={doccupineVariantSections}${links.prop ? `\n           ${links.prop}` : ""}
           />
         `
     : "";
@@ -510,7 +541,7 @@ const Chat = dynamic(() => import("@/components/Chat").then((mod) => mod.Chat));
 const doccupinePages = ${formatObjectArray(pages)};${
     hasSections
       ? `\nconst doccupineSections = ${formatObjectArray(sectionsConfig!)};
-const doccupineVariantSections: Record<string, string[]> = ${formatSectionScopes(sectionScopes)};`
+const doccupineVariantSections: Record<string, string[]> = ${formatSectionScopes(sectionScopes)};${links.declaration}`
       : ""
   }
 

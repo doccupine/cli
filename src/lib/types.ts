@@ -41,6 +41,17 @@ export interface SectionConfig {
   directory?: string;
 }
 
+/** A `sections.json` entry with a `url` instead of a `slug`: a tab in the
+ *  section bar that leaves the site. It has no pages, so it never reaches
+ *  routing, navigation, search, or the sitemap; only the bar renders it.
+ *  `after` is the slug of the section it follows in `sections.json` (`null`
+ *  when it comes first), which keeps its place when the bar is rebuilt. */
+export interface SectionLink {
+  label: string;
+  url: string;
+  after: string | null;
+}
+
 /** One entry of `languages.json`. The default language lives at the docs root
  *  and has no URL prefix; every other language lives in `docs/<code>/`. */
 export interface LanguageConfig {

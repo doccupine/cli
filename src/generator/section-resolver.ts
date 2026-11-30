@@ -1,6 +1,6 @@
 import { generateSlug } from "../lib/utils.js";
 import { slugifySegment } from "../lib/openapi.js";
-import type { SectionConfig } from "../lib/types.js";
+import type { SectionConfig, SectionLink } from "../lib/types.js";
 
 export interface SectionDocument {
   filePath: string;
@@ -21,27 +21,75 @@ export interface ResolvedPageRoute extends SectionRoute {
   version?: string;
 }
 
-export function validateSectionsConfig(
-  parsed: unknown,
-): SectionConfig[] | null {
-  if (!Array.isArray(parsed) || parsed.length === 0) return null;
+/** The tabs `sections.json` declares: `sections` are the doc sections
+ *  (`null` when it declares none, so frontmatter discovery still applies),
+ *  `links` the external tabs, entries with a `url` instead of a `slug`. */
+export interface ParsedSectionsFile {
+  sections: SectionConfig[] | null;
+  links: SectionLink[];
+}
+
+/** An external tab's address: an absolute http(s) URL, so a `javascript:` or
+ *  `data:` link cannot reach the header through configuration. */
+function validateSectionLinkUrl(value: unknown, index: number): string {
+  const raw = typeof value === "string" ? value.trim() : "";
+  let parsed: URL | null = null;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    parsed = null;
+  }
+  if (
+    !parsed ||
+    (parsed.protocol !== "https:" && parsed.protocol !== "http:")
+  ) {
+    throw new Error(
+      `sections.json entry ${index + 1} needs an absolute http(s) url, such as "https://example.com"`,
+    );
+  }
+  return parsed.href;
+}
+
+export function parseSectionsFile(parsed: unknown): ParsedSectionsFile {
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return { sections: null, links: [] };
+  }
 
   const seenLabels = new Set<string>();
   const seenSlugs = new Set<string>();
-  return parsed.map((entry, index) => {
+  const sections: SectionConfig[] = [];
+  const links: SectionLink[] = [];
+  parsed.forEach((entry, index) => {
     if (!entry || typeof entry !== "object") {
       throw new Error(`sections.json entry ${index + 1} must be an object`);
     }
     const candidate = entry as Record<string, unknown>;
     const label =
       typeof candidate.label === "string" ? candidate.label.trim() : "";
-    const slug =
-      typeof candidate.slug === "string" ? candidate.slug.trim() : "";
     if (!label) {
       throw new Error(
         `sections.json entry ${index + 1} needs a non-empty label`,
       );
     }
+    if (seenLabels.has(label)) {
+      throw new Error(`Duplicate section label or slug at entry ${index + 1}`);
+    }
+    seenLabels.add(label);
+
+    if (candidate.url !== undefined) {
+      if (candidate.slug !== undefined || candidate.directory !== undefined) {
+        throw new Error(
+          `sections.json entry ${index + 1} has a url, so it cannot also have a slug or directory`,
+        );
+      }
+      const url = validateSectionLinkUrl(candidate.url, index);
+      const previous = sections[sections.length - 1];
+      links.push({ label, url, after: previous ? previous.slug : null });
+      return;
+    }
+
+    const slug =
+      typeof candidate.slug === "string" ? candidate.slug.trim() : "";
     if (
       slug !== "" &&
       (slug !== slugifySegment(slug) ||
@@ -53,10 +101,9 @@ export function validateSectionsConfig(
         `Unsafe section slug "${slug}"; use a lowercase URL segment such as "${slugifySegment(slug)}"`,
       );
     }
-    if (seenLabels.has(label) || seenSlugs.has(slug)) {
+    if (seenSlugs.has(slug)) {
       throw new Error(`Duplicate section label or slug at entry ${index + 1}`);
     }
-    seenLabels.add(label);
     seenSlugs.add(slug);
 
     let directory: string | undefined;
@@ -81,8 +128,29 @@ export function validateSectionsConfig(
       }
     }
 
-    return { label, slug, ...(directory ? { directory } : {}) };
+    sections.push({ label, slug, ...(directory ? { directory } : {}) });
   });
+
+  return { sections: sections.length > 0 ? sections : null, links };
+}
+
+/** Places links from a `sections.json` that declares no sections of its own
+ *  (the sections come from frontmatter): they follow the last section, since
+ *  the file gives them nothing else to follow. */
+export function anchorSectionLinks(
+  links: SectionLink[],
+  fileHasSections: boolean,
+  sections: SectionConfig[] | null,
+): SectionLink[] {
+  const last = sections?.[sections.length - 1];
+  if (fileHasSections || !last) return links;
+  return links.map((link) => ({ ...link, after: last.slug }));
+}
+
+export function validateSectionsConfig(
+  parsed: unknown,
+): SectionConfig[] | null {
+  return parseSectionsFile(parsed).sections;
 }
 
 export function discoverSections(

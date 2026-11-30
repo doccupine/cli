@@ -42,6 +42,7 @@ import type {
   MDXFile,
   PageMeta,
   SectionConfig,
+  SectionLink,
   FontConfig,
   AnalyticsConfig,
   LanguageConfig,
@@ -76,6 +77,7 @@ import {
 } from "./generator/openapi-refresh-coordinator.js";
 import {
   addApiReferenceSection,
+  anchorSectionLinks,
   determineSectionRoute,
   discoverSections,
   type ResolvedPageRoute,
@@ -111,6 +113,11 @@ export class MDXToNextJSGenerator {
   private analyticsConfigFile = "analytics.json";
   private analyticsConfig: AnalyticsConfig | null = null;
   private sectionsConfig: SectionConfig[] | null = null;
+  /** External tabs from sections.json; only the section bar renders them. */
+  private sectionLinks: {
+    links: SectionLink[];
+    fileHasSections: boolean;
+  } = { links: [], fileHasSections: false };
   private languagesConfig: LanguageConfig[] | null = null;
   private versionsConfig: VersionConfig[] | null = null;
   /** The site design config.json selects ("template"). */
@@ -366,6 +373,7 @@ export class MDXToNextJSGenerator {
       // Resolve sections after loading OpenAPI so the generated reference is
       // present in the first layout, sitemap, and LLMS pass.
       this.sectionsConfig = await this.resolveSections();
+      this.sectionLinks = await this.projectConfigRepository.loadSectionLinks();
       assertVariantsDisjoint(
         this.languagesConfig,
         this.versionsConfig,
@@ -588,6 +596,7 @@ export class MDXToNextJSGenerator {
   private async reloadSections(): Promise<void> {
     console.log(chalk.cyan("📑 Sections configuration changed"));
     this.sectionsConfig = await this.resolveSections();
+    this.sectionLinks = await this.projectConfigRepository.loadSectionLinks();
     await this.processAllMDXFiles();
   }
 
@@ -914,6 +923,11 @@ export class MDXToNextJSGenerator {
       this.sectionsConfig,
       this.configuredVariants,
       this.siteTemplate,
+      anchorSectionLinks(
+        this.sectionLinks.links,
+        this.sectionLinks.fileHasSections,
+        this.sectionsConfig,
+      ),
     );
   }
 
