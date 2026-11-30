@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Document external links on the starter platform Navigation Settings page: the Navigation Builder's new **Add external link** button, where a link goes, and how it is saved to `sections.json`
+
 ## 0.1.6
 
 - Add external tabs to the section bar: a `sections.json` entry with a `url` instead of a `slug` (`{ "label": "Changelog", "url": "https://example.com/changelog" }`) links to another site. It shows an arrow after its label, opens in a new tab, keeps its place in the list, and appears in every language and version. Only absolute `http(s)` URLs are accepted, and an entry can't have both a `url` and a `slug` or `directory`. When `sections.json` holds only links and the sections come from frontmatter, the links follow the last section. Screen readers hear the new `opensInNewTab` interface string. Documented in a new "External links" section on the starter Sections page
