@@ -166,7 +166,7 @@ describe("reportCliError", () => {
 });
 
 describe("package metadata", () => {
-  it("requires Node.js 22.12.0 or newer", async () => {
+  it("requires Node.js 22.19.0 or newer", async () => {
     const packageJsonPath = fileURLToPath(
       new URL("../package.json", import.meta.url),
     );
@@ -174,6 +174,6 @@ describe("package metadata", () => {
       engines?: { node?: string };
     };
 
-    expect(packageJson.engines?.node).toBe(">=22.12.0");
+    expect(packageJson.engines?.node).toBe(">=22.19.0");
   });
 });
