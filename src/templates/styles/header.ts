@@ -61,10 +61,22 @@ export const headerStyles: DesignStyles = {
 /* Logo, section tabs, actions. Below "lg" the tabs wrap onto a second row
    and the top row leaves room for the sidebar's menu button, which sits over
    its right end (--layout-header-menu-slot). */
+.dcp-header__brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The link is only as big as the logo, so its keyboard ring hugs it. The
+   padding keeps the ring off the logo's edges; the negative margin keeps
+   the logo where it was. */
 .dcp-header .logo {
   display: flex;
   align-items: center;
   min-width: 0;
+  max-width: calc(100% + 12px);
+  padding: 4px 6px;
+  margin: -4px -6px;
   border-radius: 6px;
 }
 
@@ -87,9 +99,9 @@ export const headerStyles: DesignStyles = {
     var(--layout-gutter);
 }
 
-/* The logo takes the room the controls leave and gives way last: it shrinks
-   rather than pushing the controls onto a second row. */
-.dcp-header__inner > .logo {
+/* The brand box takes the room the controls leave and gives way last: it
+   shrinks rather than pushing the controls onto a second row. */
+.dcp-header__inner > .dcp-header__brand {
   flex: 1 1 0;
   height: var(--layout-header-height);
 }
@@ -182,7 +194,7 @@ export const headerStyles: DesignStyles = {
 /* From "lg" the logo keeps its natural width and the tabs fill the row,
    pushed against the actions. */
 @media screen and (min-width: 992px) {
-  .dcp-header__inner > .logo {
+  .dcp-header__inner > .dcp-header__brand {
     flex: 0 1 auto;
     min-width: max-content;
   }
