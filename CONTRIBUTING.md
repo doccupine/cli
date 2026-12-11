@@ -2,7 +2,7 @@
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 22.12 or later and pnpm 12 (the exact version is pinned in the `packageManager` field of `package.json`).
+You need [Node.js](https://nodejs.org) 22.19 or later and pnpm 12 (the exact version is pinned in the `packageManager` field of `package.json`).
 
 ```bash
 git clone https://github.com/doccupine/cli.git

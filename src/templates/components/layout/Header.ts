@@ -89,33 +89,37 @@ function Header({ children }: HeaderProps) {
         ref={headerRef}
       >
         <div className="dcp-header__inner" data-sections={hasSections}>
-          <Link href="/" className="logo" aria-label="Logo">
-            {customThemeJson.logo ? (
-              <>
-                {/* Both logos render; the .light-only and .dark-only utility
-                    classes hide the inactive one based on the "dark" class on
-                    <html>. Avoids a JS-driven swap so no flash on first load. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="light-only"
-                  src={customThemeJson.logo.light}
-                  alt="Logo"
-                  width="100"
-                  height="100"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="dark-only"
-                  src={customThemeJson.logo.dark}
-                  alt="Logo"
-                  width="100"
-                  height="100"
-                />
-              </>
-            ) : (
-              <Logo />
-            )}
-          </Link>
+          {/* The brand box takes the logo's flexible share of the row; the link
+              inside stays the logo's own size, so its focus ring hugs it. */}
+          <div className="dcp-header__brand">
+            <Link href="/" className="logo" aria-label="Logo">
+              {customThemeJson.logo ? (
+                <>
+                  {/* Both logos render; the .light-only and .dark-only utility
+                      classes hide the inactive one based on the "dark" class on
+                      <html>. Avoids a JS-driven swap so no flash on first load. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="light-only"
+                    src={customThemeJson.logo.light}
+                    alt="Logo"
+                    width="100"
+                    height="100"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="dark-only"
+                    src={customThemeJson.logo.dark}
+                    alt="Logo"
+                    width="100"
+                    height="100"
+                  />
+                </>
+              ) : (
+                <Logo />
+              )}
+            </Link>
+          </div>
           {children}
           <div className="dcp-header__actions">
             <StyledSearchButton

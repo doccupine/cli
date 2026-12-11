@@ -37,7 +37,7 @@
 npx doccupine
 ```
 
-Doccupine asks where your MDX files live (default `docs`) and where to put the generated Next.js app (default `nextjs-app`), then installs everything and starts a live preview at http://localhost:3000. Edit a file, and the page updates. Requires [Node.js](https://nodejs.org) 22.12 or later.
+Doccupine asks where your MDX files live (default `docs`) and where to put the generated Next.js app (default `nextjs-app`), then installs everything and starts a live preview at http://localhost:3000. Edit a file, and the page updates. Requires [Node.js](https://nodejs.org) 22.19 or later.
 
 **[Read the full documentation →](https://docs.doccupine.com)**
 
