@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.7
 
+- Fit the header logo's keyboard focus ring to the logo: the link stretched across the header's free space, so its ring ran half the header's width in the modern design (and in classic below 992px), in light and dark mode. The logo now sits in a `.dcp-header__brand` box that takes that space, and the link inside is only as big as the logo
 - Document external links on the starter platform Navigation Settings page: the Navigation Builder's new **Add external link** button, where a link goes, and how it is saved to `sections.json`
+- Require Node.js 22.19 or later (was 22.12): the OpenAPI parser's new major version needs it
+- Update dependencies: the CLI moves to `@readme/openapi-parser` ^12.0.0, next ^16.5.1, chokidar ^6.0.1, lucide-react ^1.90.0, `@types/node` ^26.6.12 and pnpm 12.29.0; generated apps move to next, `@next/env` and `@next/eslint-plugin-next` 16.5.1, `@langchain/anthropic` ^1.6.9, `@langchain/core` ^1.5.4, `@langchain/google-genai` ^2.3.9, `@langchain/openai` ^1.8.8, langchain ^1.6.11, `@modelcontextprotocol/server` ^2.5.0, lucide-react ^1.90.0, posthog-js ^1.458.9, posthog-node ^6.9.0, typescript-eslint ^8.75.0, globals ^17.15.0 and prettier ^3.10.2
 
 ## 0.1.6
 
