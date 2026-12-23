@@ -100,7 +100,7 @@ Doccupine watches your source repositories two ways:
 - **Push webhook** - instant, and used whenever Doccupine can install a hook on the repository. Your project's own repository always has one.
 - **Background check** - every 30 minutes, for repositories you don't administer.
 
-The Source repositories manager shows which one each repo is using, as an **Instant** or **~30 min** badge.
+The Source repositories manager shows which one each repo uses: **Instant checks** or **~30 min checks**.
 
 ## Review or publish automatically
 
@@ -142,7 +142,7 @@ For a multi-repo setup, add the other repositories from Agent Sync:
     Project owners and editors can select **Add repository**, then search the GitHub repositories they own, collaborate on, or can access through an organization. If GitHub is not connected yet, select **Connect GitHub**, finish authorization, then reopen the manager.
   </Step>
   <Step title="Check its connection">
-    Selecting a repository adds it immediately. Until a page links to it, the row says **Not tracking anything yet**: select **Auto-link code** to find matching pages. **Instant** means Doccupine installed a push webhook; **~30 min** means it will check for source changes on a schedule instead. Both modes support the agent, manual source links, Auto-link code, and drift tracking.
+    Selecting a repository adds it immediately. Until a page links to it, the row says **Not tracking anything yet**: select **Auto-link code** to find matching pages. **Instant checks** means Doccupine installed a push webhook; **~30 min checks** means it will check for source changes on a schedule instead. Both modes support the agent, manual source links, Auto-link code, and drift tracking.
   </Step>
   <Step title="Choose what happens when its code changes">
     Every repository, your project's own included, has a setting: **Project default**, **Update automatically**, **Ask me first**, or **Paused**. Pausing keeps the links. When you resume, Doccupine compares them with the current code, so changes made in the meantime still show up.
