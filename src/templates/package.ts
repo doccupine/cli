@@ -35,6 +35,9 @@ export const packageJsonTemplate =
         "rehype-stringify": "^10.0.1",
         "remark-gfm": "^4.0.1",
         unified: "^11.0.5",
+        // langsmith (via @langchain/core) imports it but declares it optional,
+        // so nothing else installs it and the build cannot resolve it.
+        ws: "^8.18.0",
         zod: "^4.6.7",
       },
       devDependencies: {
