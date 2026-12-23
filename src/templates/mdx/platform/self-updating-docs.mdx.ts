@@ -2,7 +2,7 @@ export const platformSelfUpdatingDocsMdxTemplate = `---
 title: "Agent Sync"
 description: "Agent Sync links documentation pages to the code they describe and rewrites them when that code changes, keeping your docs self-updating."
 date: "2026-07-24"
-updated: "2026-08-01"
+updated: "2026-12-23"
 category: "Editing"
 categoryOrder: 1
 order: 2
@@ -104,13 +104,19 @@ The Source repositories manager shows which one each repo is using, as an **Inst
 
 ## Review or publish automatically
 
-When a linked source changes, what happens next depends on the page:
+When a linked source changes, the page is either flagged for you or rewritten and published. The most specific setting decides, in this order:
 
-| Page setting                     | On drift                                                         |
+| Setting                          | On drift                                                         |
 | -------------------------------- | ---------------------------------------------------------------- |
-| Default                          | Flagged for review - you trigger the update                       |
-| **Auto-update** on               | The agent rewrites the page and publishes it                      |
 | Edited by a human                | **Always** flagged for review, whatever else is set               |
+| Repository is **Paused**         | Nothing: changes are ignored until you resume                     |
+| The page's **Auto-update** toggle | On rewrites and publishes, off flags for review                  |
+| The repository's setting         | **Update automatically** or **Ask me first**                      |
+| **Publish agent updates automatically** | The project default, off until you turn it on              |
+
+If a page is linked to several repositories, the setting of the repository that changed applies.
+
+Automatic updates work through every changed page, one repository at a time. They wait while another run is working or a change set is waiting for your review, then continue on their own.
 
 Each row on the Map and Table views has an **Auto-update this page when its source changes** toggle, so you can let routine reference pages look after themselves while a carefully worded overview page always waits for you.
 
@@ -130,13 +136,16 @@ For a multi-repo setup, add the other repositories from Agent Sync:
 
 <Steps>
   <Step title="Open Source repositories">
-    Select **Source repositories** in the Agent Sync header. Your project's repository appears first with a **Default** badge and cannot be removed.
+    Select **Source repositories** in the Agent Sync header. Your project's repository appears first and cannot be removed.
   </Step>
   <Step title="Choose another repository">
     Project owners and editors can select **Add repository**, then search the GitHub repositories they own, collaborate on, or can access through an organization. If GitHub is not connected yet, select **Connect GitHub**, finish authorization, then reopen the manager.
   </Step>
   <Step title="Check its connection">
-    Selecting a repository adds it immediately. **Instant** means Doccupine installed a push webhook; **~30 min** means it will check for source changes on a schedule instead. Both modes support the agent, manual source links, Auto-link code, and drift tracking.
+    Selecting a repository adds it immediately. Until a page links to it, the row says **Not tracking anything yet**: select **Auto-link code** to find matching pages. **Instant** means Doccupine installed a push webhook; **~30 min** means it will check for source changes on a schedule instead. Both modes support the agent, manual source links, Auto-link code, and drift tracking.
+  </Step>
+  <Step title="Choose what happens when its code changes">
+    Every repository, your project's own included, has a setting: **Project default**, **Update automatically**, **Ask me first**, or **Paused**. Pausing keeps the links. When you resume, Doccupine compares them with the current code, so changes made in the meantime still show up.
   </Step>
 </Steps>
 
@@ -154,9 +163,11 @@ Doccupine emails the project owner when pages are ready to review, and when page
 
 Agent runs spend whatever the project's [AI setting](/platform/ai-assistant) points at - the AI credit included with your plan, or your own provider key. Doccupine keeps that spend predictable either way:
 
-- Automatic regeneration only ever happens for pages you've explicitly set to auto-update. A page waiting for review costs nothing when its source changes.
+- Automatic regeneration only ever happens where you've turned automatic updates on, for a page, a repository, or the project. A page waiting for review costs nothing when its source changes.
 - Drift that changes no lines - a merge or a rename that leaves the tracked file's content alone - never triggers a run.
 - Every run has a ceiling on pages, and a ceiling on spend: a built-in one on included credit, or the limit you set on your own key.
+- Automatic updates stop for the day once they reach a daily spending limit per project, and continue the next day. Updates you start yourself are not affected.
+- An update that keeps failing stops after three tries, and waits for you or for the next change.
 - Only one run happens at a time per project.
 
 If AI is switched off for the project, Agent Sync keeps tracking drift but the agent cannot run, and the page says so.
